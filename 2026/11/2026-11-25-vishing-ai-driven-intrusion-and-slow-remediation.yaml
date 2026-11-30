@@ -1,0 +1,242 @@
+---
+threat_summary:
+  title: "Speed Gap: Fast Attackers, Slow Remediation Across Identity, Security Infrastructure and Web Platforms"
+  report_date: "2026-11-25"
+  threat_id: "TI-20261125-002"
+  severity_business: "Critical"
+  severity_technical: "Critical"
+
+  executive_summary: |
+    Five reports published November 25, 2026 show attackers acting quickly while defenders fix slowly.
+    Com-affiliated criminals are using voice phishing to take over cloud accounts and steal data for
+    extortion, without encrypting anything. A suspected AI-driven campaign compromised 24 Check Point
+    management servers across 22 organizations using a flaw that already had a patch. Drupal's critical
+    flaw CVE-2026-132165 was exploited in the wild as early as November 19, 2026. Research from
+    GitGuardian shows most leaked credentials stay valid for years.
+
+    Boards should care because stolen data creates regulatory, legal and contractual liability, and
+    because the control systems themselves (firewall management, identity) are being targeted. A fifth
+    case, a court matter about a former OpenAI employee accused of recording office meetings, shows that
+    privileged business conversations also need protection. That case consists of allegations only.
+
+    Time sensitivity is high. CISA's federal deadline for the Drupal fix was November 27, 2026 and has
+    passed, so private-sector sites running affected versions are overdue by the same standard.
+
+threat_intelligence:
+  what_happened:
+    incident_overview: |
+      Vishing and data extortion: Palo Alto Networks Unit 42 has responded to numerous waves of vishing
+      attacks since August 2026 by Com-affiliated groups, including ShinyHunters (Bling Libra) and
+      several newer clusters. Targets are in the U.S., U.K. and Australia, mainly financial services,
+      healthcare and legal firms. Attackers pose as IT staff, send victims to look-alike login pages,
+      capture credentials and session approvals, then register their own devices within minutes. They
+      download data from email and shared drives, and message employees directly to demand payment. They
+      are moving away from encryption toward pure data theft.
+
+      AI-driven intrusion: GreyNoise tracked an unattributed actor (GT13) that compromised 24 Check Point
+      Security Management servers across 22 organizations in sectors including finance, energy,
+      government and manufacturing. Confirmed activity ran October 17 to November 2, 2026, using 99
+      network addresses. The actor stole firewall databases and certificate files, and unloaded security
+      policies, which effectively disabled firewall protection. Check Point states the flaw used
+      (CVE-2026-16232) was previously disclosed and patched.
+
+      Web platform exploitation: CISA added Drupal flaw CVE-2026-132165 (CVSS 9.8) to its Known Exploited
+      Vulnerabilities catalog on November 24 after exploitation of live sites as early as November 19.
+      It lets an unauthenticated attacker take over a site or run code by tricking Drupal into
+      re-running its installer. It is the third Drupal flaw exploited this year.
+
+      Credential hygiene and insider risk: GitGuardian's 2026 research found that 64% of valid secrets
+      discovered in 2022 still worked in January 2026. Separately, a former OpenAI employee, Abdulrahman
+      Alfozan, was granted $1 million bail on charges of intercepting oral communications at the
+      company's San Francisco offices. He pleaded not guilty. Prosecutors say they found no new evidence
+      of trade-secret theft or foreign-agent activity, but found hundreds of audio files, including some
+      privileged customer material.
+
+    affected_organizations:
+      - name: "Financial services, healthcare, legal (U.S., U.K., Australia)"
+        impact: "Account takeover, theft of high-impact data, extortion with direct staff harassment."
+      - name: "22 organizations running Check Point Security Management"
+        impact: "Compromised firewall management; stolen configuration and certificate data; disabled security policies."
+      - name: "Organizations running Drupal 8.9, 9, 10 and 11"
+        impact: "Possible full site takeover and code execution; federal agencies required to remediate by November 27, 2026."
+      - name: "Enterprises with leaked, unrevoked credentials"
+        impact: "Long-lived attacker access; remediation measured in weeks to years."
+      - name: "OpenAI and its customers"
+        impact: "Alleged recording of meetings, some with attorney-client privileged material; OpenAI reported no sign of access to model weights, code or customer data."
+
+    attack_methodology: |
+      The common method is to use what already exists. Vishers use a believable phone call and a fake
+      login page, then use legitimate cloud tools and valid sessions, so little looks like malware. The
+      AI-driven actor automates scanning and exploitation across many targets at once, and reuses old,
+      known flaws. Drupal attackers turn an overloaded server into a security failure by exhausting
+      resources until the installer reopens. Leaked credentials need no attack at all, since they keep
+      working until someone revokes them. Speed is the advantage in every case.
+
+  why_it_matters:
+    business_risks:
+      financial_exposure: |
+        Direct costs: incident response, forensic review, legal counsel, notification and extortion
+        handling. Indirect costs: client attrition, contract penalties and insurance friction. Sources give
+        no dollar totals for victims. Scale indicators: 24 management servers, 99 attacker addresses, 64%
+        of 2022 secrets still valid four years later, a $250,000 maximum fine in the OpenAI-related
+        charge. See cost_estimate fields for planning assumptions.
+
+      regulatory_compliance: |
+        Stolen mailbox and file-share data usually includes personal and client data. GDPR and UK GDPR
+        require regulator notice within 72 hours of awareness; U.S. public companies must assess SEC Form
+        8-K Item 1.05 (four business days after a materiality determination); healthcare data brings
+        HIPAA; Australia's notifiable data breaches scheme applies to Australian entities. Law firms and
+        advisers face privilege and confidentiality duties to clients.
+
+      competitive_impact: |
+        Victims hold data whose exposure carries severe regulatory, legal or market consequences, as Unit
+        42 notes. A leak-site listing or ransom message to employees damages client trust quickly.
+        Organizations that can show fast remediation and phishing-resistant sign-in gain an advantage in
+        procurement reviews; slow ones lose points and deals.
+
+      operational_disruption: |
+        Disabled firewall policies leave networks exposed without any visible outage. Vishing-led
+        takeover forces mass credential resets, device re-enrollment and staff communications. A
+        compromised Drupal site can mean takedown, rebuild and loss of public-facing services. Remediation
+        timelines are weeks for most teams, per GitGuardian, which exceeds attacker timelines of minutes
+        to days.
+
+    industry_patterns:
+      affected_sectors:
+        - "Financial services"
+        - "Healthcare"
+        - "Legal services"
+        - "Energy, government, mining, manufacturing and transportation"
+        - "Technology and AI"
+        - "Public sector and web-hosted content"
+
+      trend_analysis: |
+        This is a pattern and it is getting worse. Unit 42 saw healthcare overtake financial services as
+        the top target in September. Vishing is being professionalized, with Telegram recruiting of
+        callers advertising six-to-seven-figure weekly returns (per Push Security). Defenders face
+        automation on the attacker side, as GreyNoise suspects. Drupal now has three exploited flaws this
+        year. Aged credentials and unpatched known flaws remain the easiest path in.
+
+technical_context:
+  vulnerability_details:
+    cve_identifier: "CVE-2026-132165 (Drupal); CVE-2026-16232 (Check Point); CVE-2026-61500 (Rejetto HFS)"
+    vulnerability_type: "Installer takeover and code execution (Drupal); management-server flaw enabling policy tampering (Check Point); no single flaw for vishing, which abuses people and sessions"
+    affected_systems:
+      - "Drupal core 8.9, 9, 10, 11 (fixed in 11.4.13, 11.3.22, 10.6.22)"
+      - "Check Point Security Management servers"
+      - "Rejetto HFS file servers"
+      - "Microsoft 365 mailboxes, OneDrive, SharePoint, Teams and connected SaaS (Salesforce, DocuSign, Slack)"
+      - "Chromium browsers with sideloaded malicious extensions"
+    exploitation_status: "Active: Drupal (since 2026-11-19), Check Point campaign (2026-10-17 to 2026-11-02), Com-affiliated vishing (since August 2026)"
+
+  attack_indicators:
+    - "Employees report calls from 'IT support' about an authentication problem, or messages directing them to unfamiliar sign-in pages"
+    - "New multi-factor devices registered within minutes of a login, often to unfamiliar phone models, or unapproved third-party applications granted access"
+    - "Staff receive Teams or email messages claiming data theft and pointing to a Tor-hosted negotiation site"
+    - "Security policies on firewall management servers unexpectedly unloaded, or unplanned certificate creation"
+    - "Public websites showing an installation screen or unexpected administrator accounts"
+    - "Browser extension named 'Google Chrome' installed with Developer Mode enabled"
+
+strategic_response:
+  executive_decisions:
+    - priority: "Critical"
+      decision: "Enforce phishing-resistant sign-in (passkeys or hardware keys) for finance, IT administrators, help desk and executives, and disable phone-approved codes for them. Add a call-back verification rule for any IT-initiated request."
+      business_justification: "Vishing attacks work by getting a person to approve a login in real time; phishing-resistant methods remove that path."
+      cost_estimate: "Planning assumption: tens of dollars per privileged user for keys, plus a rollout project over several weeks."
+
+    - priority: "Critical"
+      decision: "Confirm Drupal sites are on fixed versions, and set a board-approved maximum time (for example days, not weeks) for critical internet-facing flaws, with misses reported."
+      business_justification: "Exploitation began roughly five days before the federal deadline; delay equals exposure."
+      cost_estimate: "Low direct cost; emergency change windows and testing effort."
+
+    - priority: "High"
+      decision: "Treat firewall and identity management consoles as crown-jewel systems: restrict access to isolated administrative networks, verify patch status and review recent policy changes."
+      business_justification: "Compromise here disables protection for the entire estate, quietly."
+      cost_estimate: "Planning assumption: days of network and security engineering per environment."
+
+    - priority: "High"
+      decision: "Fund a credential retirement program with named owners, impact-based prioritization and a replace-then-revoke procedure, targeting measurable reduction in age of valid leaked secrets."
+      business_justification: "64% of 2022 secrets still valid in 2026 means attackers inherit years of access; outages from careless revocation also cost money."
+      cost_estimate: "Planning assumption: program lead plus engineering time; scale with the number of credentials found."
+
+    - priority: "Medium"
+      decision: "Review protection of privileged and customer-sensitive conversations in offices and meeting rooms, including physical sweeps for high-risk meetings and device policies."
+      business_justification: "Allegations in the OpenAI-related case involve privileged customer material; confidentiality duties apply regardless of the outcome."
+      cost_estimate: "Low to moderate; policy plus periodic inspection services."
+
+  governance_implications:
+    board_reporting: |
+      Report quarterly: percentage of privileged users on phishing-resistant sign-in; median and maximum
+      days to remediate critical internet-facing flaws; number of newly registered authentication devices
+      reviewed within one hour; age profile of valid leaked credentials and time to revoke; number of
+      management consoles on restricted networks; and results of a simulated help-desk vishing test.
+
+    disclosure_requirements: |
+      Assess SEC Form 8-K Item 1.05 when a cyber incident may be material. GDPR and UK GDPR require
+      regulator notice within 72 hours of awareness. HIPAA, U.S. state breach laws and Australia's
+      notifiable data breaches scheme may also apply. Legal and professional-services firms should
+      consult counsel on client notification and privilege. Involve counsel early and preserve logs.
+
+analysis_and_insights:
+  uncomfortable_truths: |
+    Many organizations spend heavily on detection while their slowest process is remediation. The
+    GitGuardian data shows known-bad credentials surviving years because nobody is sure what revoking
+    them will break. Attackers do not wait for that certainty. A vendor pitch that promises to find more
+    problems does not help unless someone owns and finishes the fix.
+
+    Another uncomfortable point: the GitGuardian article is a vendor-contributed piece promoting its own
+    platform. Its statistics are useful but come from a seller; validate them against your own data
+    before using them to justify spend.
+
+    Finally, multi-factor authentication is not a single control. Code or push approval can be talked out
+    of staff. Reporting "MFA coverage" to the board without distinguishing the method gives false
+    comfort.
+
+  strategic_lessons:
+    - "Attacker speed (minutes to days) beats defender speed (weeks to years); measure and report the gap."
+    - "Phishing-resistant authentication matters more than MFA coverage percentage."
+    - "Security management systems are targets; protect them first."
+    - "Patch deadlines from public agencies are a floor, not a goal."
+    - "Revoke leaked credentials safely: issue a replacement, switch consumers, then revoke last."
+    - "Insider and physical confidentiality risks belong in the same risk register."
+
+forward_outlook:
+  predictions: |
+    Expect vishing to expand to more sectors and to target personal phones, with new look-alike domains
+    for single sign-on and passkey setup. Expect more extortion without encryption, which reduces
+    detection chances and shortens the time from entry to demand. AI-assisted scanning will likely cut
+    the time between disclosure of a flaw and mass exploitation, and old patched flaws will remain
+    profitable against slow patchers.
+
+    Over 6-12 months, expect regulators and insurers to ask for evidence of remediation speed and
+    phishing-resistant authentication. Confidence is medium: the AI-driven attribution is a suspicion
+    by GreyNoise, and Check Point notes the exploited flaw is not new. The OpenAI-related matter is
+    ongoing and based on allegations; its facts may change.
+
+source_articles:
+  - title: "Com-Affiliated Hackers Hijack Cloud Accounts via Vishing for Data Theft and Extortion"
+    url: "https://thehackernews.com"
+    date: "2026-11-25"
+
+  - title: "Hackers Compromise 24 Check Point Management Servers in Suspected AI-Driven Attack Campaign"
+    url: "https://thehackernews.com"
+    date: "2026-11-25"
+
+  - title: "Ex-OpenAI Employee Accused of Bugging Company Offices Granted $1 Million Bail"
+    url: "https://thehackernews.com"
+    date: "2026-11-25"
+
+  - title: "Drupal Fail2Install Exploit Details Emerge as Critical RCE Flaw Faces Active Exploitation"
+    url: "https://thehackernews.com"
+    date: "2026-11-25"
+
+  - title: "Credential Remediation Is Slow When You Don't Know What Will Break (GitGuardian contributed piece)"
+    url: "https://thehackernews.com"
+    date: "2026-11-25"
+
+metadata:
+  author: "Am Dum Dee"
+  last_updated: "2026-11-25"
+  threat_category: ["Social Engineering", "Data Extortion", "Vulnerability Exploitation", "AI-Enabled Attack", "Credential Exposure", "Insider Risk"]
+  affected_industries: ["Financial Services", "Healthcare", "Legal", "Energy", "Government", "Technology", "Manufacturing"]
+  confidence_level: "Medium"
