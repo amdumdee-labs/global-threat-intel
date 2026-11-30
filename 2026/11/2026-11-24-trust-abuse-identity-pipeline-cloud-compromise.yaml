@@ -1,0 +1,232 @@
+---
+threat_summary:
+  title: "Trust Abuse Week: Attackers Exploit Trusted Code, People, Platforms and Vendors"
+  report_date: "2026-11-24"
+  threat_id: "TI-20261124-001"
+  severity_business: "Critical"
+  severity_technical: "High"
+
+  executive_summary: |
+    Five reports published November 24, 2026 share one theme: attackers are bypassing controls by abusing
+    trust rather than breaking technology. Build-pipeline pinning can be defeated by look-alike code. Voice
+    phishing campaigns convince staff to approve logins. A second critical VMware vCenter login-bypass flaw
+    was patched days after a zero-day. An Iran-aligned group is spying on airlines and telecoms. Rackspace
+    is shutting down its Spot cloud service after a breach.
+
+    Boards should care because these incidents hit revenue continuity (vendor shutdown on about 3 weeks'
+    notice), data liability (stolen SaaS data used for extortion) and assurance (controls leadership
+    considers "done" give false confidence).
+
+    Time sensitivity is high. Rackspace Spot customers face a December 8, 2026 deadline and should rotate
+    credentials now. vCenter patches are available now. The vishing campaign is active.
+
+threat_intelligence:
+  what_happened:
+    incident_overview: |
+      Pipeline trust: Attackers who hijacked the Trivy security scanner in March 2026 planted code that
+      appeared to come from GitHub's official checkout tool and labeled it a security fix. The technique
+      exploits GitHub's shared fork network and was reused in May against actions-cool/issues-helper,
+      stealing credentials. SHA pinning proves code will not change, not who wrote it. GitHub's workflow
+      lockfiles (generally available October 28, 2026) help but do not judge whether a dependency is safe.
+
+      People trust: Okta tracks a vishing cluster (O-UNC-053) since March 2026, linked to the ShinyHunters
+      extortion ecosystem, now apparently rebranded as the INCEPTION leak site (first listings seen the week
+      before November 24). Operators call staff, steer them to look-alike login pages, and obtain one-time
+      codes and push approvals. Since October 2026, domains use "legal" themes; Unit 42 counts more than 70.
+      INCEPTION publicly denies any ShinyHunters link, and the relationship is unconfirmed.
+
+      Infrastructure trust: Broadcom patched 23 VMware flaws, including CVE-2026-123903 (CVSS 9.8), an
+      authentication bypass in vCenter. It follows CVE-2026-123890, exploited as a zero-day by a suspected
+      China-nexus group called Armory Castle. Broadcom reports no exploitation of the new flaw.
+
+      Vendor trust: Hackers used compromised credentials on November 17 to enter Rackspace Spot, creating
+      unauthorized pods in customer Kubernetes clusters and reading secrets. Rackspace found the intrusion
+      November 18 and restored service November 21. It will now discontinue Spot on December 8, 2026, 5 PM
+      Central, and says its core systems showed no unauthorized access.
+
+      Espionage: Check Point reports a new Iran-aligned group, Volant Manticore, likely ex-MuddyWater
+      operators, active since late August 2025. It targets Cypriot telecoms, an airline and critical
+      infrastructure, plus Saudi healthcare, using AI-generated fake CVs and the KuboShell backdoor.
+
+    affected_organizations:
+      - name: "Rackspace Spot customers"
+        impact: "Forced migration by December 8, 2026; potential exposure of cluster secrets and stored files; extended outage November 18-21."
+      - name: "Technology, healthcare, biotech, finance, insurance, gaming, retail, hospitality, legal sectors"
+        impact: "Account takeover, SaaS data theft and extortion via vishing (O-UNC-053)."
+      - name: "Organizations running VMware vCenter, ESX, Cloud Foundation and related products"
+        impact: "Possible unauthorized administrative access to virtual infrastructure if unpatched."
+      - name: "Software teams using third-party GitHub Actions"
+        impact: "Credential theft from build pipelines; poisoned software releases."
+      - name: "Cyprus telecoms, airlines, critical infrastructure; Saudi healthcare"
+        impact: "Espionage, credential theft, possible disruption during regional conflict."
+
+    attack_methodology: |
+      Each campaign starts with something the victim already trusts. Pipeline attackers disguise malicious
+      code as official code. Vishers phone employees, pose as legal, IT or support staff, and collect codes
+      in real time. Attackers on virtual infrastructure aim at the directory service that decides who may
+      log in. Cloud intruders reuse stolen valid credentials. Espionage actors send fake job applications
+      carrying a backdoor that hides its commands in a public file-sharing network and uses legitimate
+      remote-management tools for persistence. Steps that look normal to monitoring are the common thread.
+
+  why_it_matters:
+    business_risks:
+      financial_exposure: |
+        Direct costs: incident response, emergency migration (Rackspace customers have 14 days from
+        the November 24 notice), credential rotation, legal counsel and notification. Indirect costs:
+        extortion demands, customer churn and delayed releases. Scale indicator: the 2025 tj-actions
+        incident touched more than 23,000 repositories. Exposure is not modeled in the sources; see
+        cost_estimate fields in strategic_response for planning assumptions.
+
+      regulatory_compliance: |
+        Stolen SaaS data can trigger breach notification under GDPR (72-hour regulator notice), US state
+        breach laws and, for public companies, SEC Form 8-K Item 1.05 materiality disclosure within four
+        business days of a materiality determination. Healthcare targets face HIPAA exposure. Regulated
+        firms also carry third-party risk obligations (for example DORA for EU financial entities) that
+        make vendor exit plans a compliance matter.
+
+      competitive_impact: |
+        Customers choose suppliers that stay online and keep data private. A leak-site listing is public
+        and permanent. Firms with passkey-based sign-in and tested vendor exits can credibly use
+        resilience as a sales argument in security questionnaires; those without will lose points.
+
+      operational_disruption: |
+        Rackspace shows the worst case: a hard deadline and total loss of access to data after
+        December 8. Hypervisor management compromise can halt entire server estates. Vishing-led account
+        takeover can freeze sales, support or finance workflows while accounts are reset. Recovery for a
+        forced cloud migration is typically weeks, which exceeds this deadline for many teams.
+
+    industry_patterns:
+      affected_sectors:
+        - "Technology and software development"
+        - "Healthcare and biotechnology"
+        - "Financial services and insurance"
+        - "Telecommunications and aviation"
+        - "Cloud and managed hosting"
+        - "Legal, retail, gaming, hospitality"
+
+      trend_analysis: |
+        This is a pattern, not isolated events. Extortion groups rebrand after arrests (ShinyHunters
+        leak site went offline in late September after three arrests, then INCEPTION appeared), so
+        takedowns do not end activity. Nation-state groups splinter and reuse tools. Valid credentials,
+        legitimate admin tools and trusted code are replacing malware as the main entry. Expect the
+        trend to worsen as AI helps attackers produce convincing personas and as more code moves through
+        automated pipelines with less human review.
+
+technical_context:
+  vulnerability_details:
+    cve_identifier: "CVE-2026-123903 (also CVE-2026-123904 through -123907; related CVE-2026-123890)"
+    vulnerability_type: "Authentication bypass in VMware Directory Service (vmdir), plus file-write and denial-of-service flaws"
+    affected_systems:
+      - "VMware vCenter 7.0, 8.0; Cloud Foundation and vSphere Foundation 9.0, 9.1; Cloud Foundation 5.x"
+      - "VMware ESX, Workstation, Fusion, Avi Load Balancer (other patched flaws)"
+      - "GitHub Actions workflows using unpinned or fork-origin third-party actions"
+      - "Rackspace Spot Kubernetes clusters"
+      - "Okta and NetIQ sign-in flows targeted by phishing kits"
+    exploitation_status: "Active for vishing, Trivy/issues-helper technique, Volant Manticore and Rackspace Spot breach; CVE-2026-123903 not reported exploited (sibling CVE-2026-123890 exploited as zero-day)"
+
+  attack_indicators:
+    - "Employees receive calls from 'legal', 'help desk' or 'claims' staff asking for one-time codes or push approval"
+    - "New domains shaped like legal-<company>.com, <company>-legal.com or <company>.legal"
+    - "Unexpected pods or objects prefixed i1, glm- or probe in Kubernetes; traffic from 23.224.79.106 or 23.224.0.0/15"
+    - "Job applicants' resumes arriving as links, or ZIP/Word files with macros"
+    - "Build pipelines pulling code from commits that are not on the upstream project's own branches"
+
+strategic_response:
+  executive_decisions:
+    - priority: "Critical"
+      decision: "Rotate all Rackspace Spot API tokens, refresh tokens, kubeconfigs and Kubernetes Secrets, review logs back to November 16, and approve migration before December 8."
+      business_justification: "Rackspace advises treating these as compromised; data becomes inaccessible after the deadline."
+      cost_estimate: "Planning assumption: 1-3 weeks of platform engineering time per affected workload, plus temporary dual-running cloud costs."
+
+    - priority: "Critical"
+      decision: "Mandate phishing-resistant authentication (passkeys, Okta FastPass or equivalent) for finance, IT administrators, help desk and executives, and remove one-time-code and push approval for them."
+      business_justification: "Okta states the phishing kit is not built to defeat these methods; they remove the call-and-approve path."
+      cost_estimate: "Planning assumption: security keys or device enrollment for privileged users, typically tens of dollars per user plus rollout effort."
+
+    - priority: "High"
+      decision: "Patch vCenter to fixed versions, restrict network access to management interfaces, and add time-to-patch for identity and virtualization systems to board reporting."
+      business_justification: "A directory login bypass gives control of the whole virtual estate; a sibling flaw was already used by a state-linked actor."
+      cost_estimate: "Low direct cost; maintenance-window scheduling and testing effort."
+
+    - priority: "High"
+      decision: "Require provenance controls in CI/CD: verify action commits belong to the upstream repository, use workflow lockfiles where supported, and maintain an approved-actions catalog."
+      business_justification: "SHA pinning alone gives false confidence; pipeline credentials can unlock production and customer data."
+      cost_estimate: "Planning assumption: one-time DevSecOps effort of weeks, then ongoing review."
+
+    - priority: "High"
+      decision: "Establish a tested exit plan, with data export and a 30-day migration path, for every critical cloud and platform vendor."
+      business_justification: "Vendor shutdown on three weeks' notice is now a demonstrated scenario."
+      cost_estimate: "Planning assumption: tabletop plus one pilot migration per critical vendor tier."
+
+  governance_implications:
+    board_reporting: |
+      Track and report quarterly: percentage of privileged and finance users on phishing-resistant
+      authentication; median days to patch critical identity and virtualization flaws; number of critical
+      vendors with a tested exit plan; time to rotate credentials after a suspected compromise; percentage
+      of pipeline dependencies with verified provenance; and results of a vishing simulation against the
+      help desk.
+
+    disclosure_requirements: |
+      If stolen data or system access has material impact, public companies must assess SEC disclosure
+      (Form 8-K Item 1.05). GDPR requires regulator notice within 72 hours of becoming aware of a personal
+      data breach. HIPAA, state breach statutes and customer contracts add notice duties. Involve counsel
+      early, and preserve logs from at least November 16 for Rackspace Spot-related reviews.
+
+analysis_and_insights:
+  uncomfortable_truths: |
+    Compliance artifacts and green dashboards measure whether a control exists, not whether it holds under
+    pressure. SHA pinning, org-level enforcement, code-based MFA and vendor certifications each verify one
+    narrow property. Attackers choose the gap between that property and the real risk.
+
+    Vendor and tooling pitches often promise "complete" protection. Question any claim that lacks a stated
+    boundary: what it verifies, what it does not, and what you still own. Also accept that your help desk
+    and your employees' phones are part of the attack surface, and no technology purchase removes the
+    need to design processes for being deceived.
+
+  strategic_lessons:
+    - "Immutability is not provenance: knowing code is unchanged does not tell you who wrote it."
+    - "Treat any login method a human can be talked into approving as breakable."
+    - "Rebrands and arrests do not end extortion crews; track behavior, not names."
+    - "A vendor's breach becomes your migration deadline; exit plans are resilience controls."
+    - "Patch identity and virtualization layers first; they unlock everything else."
+
+forward_outlook:
+  predictions: |
+    Expect legal-themed and other tailored vishing to spread to more sectors and to adopt new identity
+    providers. Expect more leak-site rebrands and disputes over attribution, which will complicate
+    response and insurer conversations. Fork-based impostor commits and other pipeline provenance abuse
+    are likely to recur until upstream controls and lockfiles reach broad adoption, which GitHub's
+    roadmap shows is still in progress and not yet available on Enterprise Server.
+
+    Over 6-12 months, expect more cloud providers to retire higher-risk services after incidents, and
+    more regulatory scrutiny of vendor concentration. Iran-linked activity is likely to track regional
+    conflict, with healthcare and transport at higher risk. Confidence in the specific rebrand and
+    attribution claims is moderate, since the sources note the relationships are unconfirmed.
+
+source_articles:
+  - title: "Hackers Found a Way Around GitHub SHA Pinning. This Webinar Explains How to Close the Gap"
+    url: "https://thehackernews.com"
+    date: "2026-11-24"
+
+  - title: "Okta Links ShinyHunters-Associated Vishing Group to New INCEPTION Data Leak Site"
+    url: "https://thehackernews.com"
+    date: "2026-11-24"
+
+  - title: "VMware vCenter Hit by Another Critical 9.8-Rated Auth Bypass Flaw After Zero-Day Exploitation"
+    url: "https://thehackernews.com"
+    date: "2026-11-24"
+
+  - title: "Iran-Aligned Volant Manticore Uses IPFS-Based KuboShell Backdoor in Espionage Campaigns"
+    url: "https://thehackernews.com"
+    date: "2026-11-24"
+
+  - title: "Rackspace shuts down Spot cloud platform after security breach"
+    url: "https://www.bleepingcomputer.com"
+    date: "2026-11-24"
+
+metadata:
+  author: "Am Dum Dee"
+  last_updated: "2026-11-24"
+  threat_category: ["Supply Chain", "Social Engineering", "Vulnerability", "Cyber Espionage", "Cloud Breach"]
+  affected_industries: ["Technology", "Healthcare", "Financial Services", "Telecommunications", "Aviation", "Cloud Services"]
+  confidence_level: "Medium"
