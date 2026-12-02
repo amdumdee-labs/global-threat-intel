@@ -1,0 +1,165 @@
+---
+threat_summary:
+  title: "Trust After Approval: Five Failures in Systems Organizations Already Trusted"
+  report_date: "2026-11-30"
+  threat_id: "TI-20261130-001"
+  severity_business: "High"
+  severity_technical: "Critical"
+
+  executive_summary: |
+    Five reports published on 30 November 2026 describe one pattern: assets that passed review or were granted access later behaved in ways the owner did not expect. An AI-model technique called Weight2Shell shows identical model weights behaving differently on different hardware. The GreedyRat botnet monetizes 100,000+ hijacked TV boxes. An easyDNS breach exposed customer-stored AWS keys. A weekly recap covers an actively exploited Drupal flaw, a 1Password backend incident, and thousands of poisoned GitHub repositories. A critical RabbitMQ flaw lets anonymous callers mint privileged tokens.
+
+    Boards care because liability stays with the data owner even when the failure sits with a supplier. Each case defeats a one-time control: a vendor review, a file hash, a login, or a patch.
+
+    Time sensitivity is high for anyone who stored cloud keys with easyDNS, runs RabbitMQ with OAuth2 management login, or runs Drupal without a secured installer. Exposed organizations should act within days, not at the next quarterly cycle.
+
+threat_intelligence:
+  what_happened:
+    incident_overview: |
+      Weight2Shell (CertiK): the same prompt, sent to the same Qwen model weights, triggered a tool call that opened Calculator on an Apple Silicon Mac but produced a harmless greeting on an NVIDIA A100 cloud server. Tiny differences in how hardware handles very small floating-point numbers change what the model does. A supplier could therefore ship a model that looks clean in review and misbehaves in production.
+
+      GreedyRat (XLab/QiAnXin): a botnet active for at least four years runs 6 to 8 legitimate bandwidth-sharing apps on each infected Android TV box and sells the owners' internet traffic. Researchers conservatively estimate 100,000+ daily active nodes and about 500,000 RMB per month in income. Some boxes are sold pre-infected, and the malware supports 24 commands including DDoS. The operator can regain control through the firmware update channel.
+
+      easyDNS: an unauthorized login to the provider's own AWS account exposed AWS keys that customers stored for DNS synchronization, plus contact data and easyMail password hashes stored as unsalted SHA-256. Customers reported unauthorized use of their keys. Credit card numbers were not taken.
+
+      Weekly recap and RabbitMQ: Drupal disclosed an actively exploited flaw rated CVSS 9.8. 1Password reported attacker access via an employee's GitHub account, with customer vaults not accessed. The North Korea-linked PolinRider campaign compromised 7,600+ GitHub repositories using fake recruitment exercises. RabbitMQ disclosed a 9.1-rated flaw (GHSA-cfvg-5q96-8mhm) where an anonymous caller can obtain admin-capable tokens when OAuth2 management login is configured.
+
+    affected_organizations:
+      - name: "Organizations deploying third-party AI models and agents"
+        impact: "Models validated in a test environment may behave differently in production, including triggering unintended tool execution."
+      - name: "Consumers and small offices using low-cost Android TV boxes"
+        impact: "Home networks become proxy infrastructure; the owner's IP address is tied to the operator's traffic."
+      - name: "easyDNS customers using the Route 53 integration"
+        impact: "Stored AWS keys are working credentials; damage depends on permissions attached, from DNS tampering to broader cloud access."
+      - name: "Software teams and developers (1Password, Hex, GitHub users)"
+        impact: "Developer accounts and repositories became entry points to production systems and software supply chains."
+      - name: "Organizations running RabbitMQ 4.3 or 4.2 with OAuth2 management login"
+        impact: "Anonymous admin token creation exposes queues and messages across all virtual hosts."
+
+    attack_methodology: |
+      The entry points differ, but each uses a gap between approval and ongoing behavior. Weight2Shell hides a trigger in hardware-dependent math so reviewers never see it. GreedyRat arrives through cheap hardware, preinstalled or via firmware updates, then runs quietly as system-sounding processes. The easyDNS exposure came from credentials stored long-term with a third party. PolinRider disguises malware as a job task that developers willingly run. The RabbitMQ proxy answers unauthenticated callers and attaches the broker's own stored secret to their requests.
+
+  why_it_matters:
+    business_risks:
+      financial_exposure: |
+        Direct costs include key rotation, cloud-bill abuse, incident response and forensic review of cloud accounts. Indirect costs include customer notification and lost trust. GreedyRat's economics show attackers earn steadily from small, quiet compromises: about 500,000 RMB per month across revenue streams, which funds longevity. Specific loss figures were not reported for the easyDNS or RabbitMQ cases, and no RabbitMQ attacks have been reported yet.
+
+      regulatory_compliance: |
+        Exposed personal data (easyDNS contact and billing fragments, Hex email addresses and hashes) can trigger breach-notification duties under regimes such as GDPR and state breach laws, depending on where customers reside. Using third-party AI in regulated decisions raises model-assurance questions. Counsel should confirm which obligations apply; exact penalties depend on jurisdiction.
+
+      competitive_impact: |
+        Customers increasingly ask suppliers how they govern credentials, AI models and software provenance. Organizations that can show tested-in-production AI, short-lived credentials and verified patches gain a procurement advantage. Those that cannot face longer sales cycles and more contractual liability.
+
+      operational_disruption: |
+        Credential rotation and cloud-account review take days of engineering time. easyDNS took its Route 53 integration offline, showing how a vendor incident can interrupt your own DNS operations. RabbitMQ upgrades touch message-driven systems. Recovery is longest where nobody has an inventory of what holds access.
+
+    industry_patterns:
+      affected_sectors:
+        - "Technology and software development"
+        - "Cloud and hosting services"
+        - "Financial services and Web3"
+        - "Consumer electronics and telecom"
+        - "Logistics, healthcare and education (recap items)"
+
+      trend_analysis: |
+        This is a pattern, not an isolated event. The recap documents infostealers targeting AI coding tools (130,000+ WardenStealer infections recaptured since August 2026), a ransomware affiliate using an AI coding agent, and an AI-assisted intrusion at an African stock exchange. Attackers are getting faster and more automated while old weaknesses persist: standing credentials, incomplete patches and weak logging. Hex noted that database reads were not logged, so it could not rule out data access.
+
+technical_context:
+  vulnerability_details:
+    cve_identifier: "CVE-2026-136716 (Drupal); GHSA-cfvg-5q96-8mhm (RabbitMQ, CVE pending); CVE-2026-129514 (Hex.pm)"
+    vulnerability_type: "Trust and access-control failures: hardware-dependent AI behavior, exposed stored cloud keys, improper condition checking, and an unauthenticated token-minting proxy"
+    affected_systems:
+      - "Third-party AI model weights deployed across mixed hardware"
+      - "Android TV boxes (T95MAX, T95N, MXQ PRO, A95X F3, HK1 RBOX) and TXCZ-firmware projectors"
+      - "easyDNS control panel with stored AWS keys; easyMail accounts"
+      - "Drupal core where the installer is not secured"
+      - "RabbitMQ 4.3.3 onward and 4.2 with OAuth2 management login; fixed in 4.4.1 and 4.3.8"
+    exploitation_status: "Active for Drupal, GreedyRat and key misuse reports at easyDNS; proof of concept for Weight2Shell and RabbitMQ (no RabbitMQ attacks reported)"
+
+  attack_indicators:
+    - "AI agent tool calls that appear in model output but do not match the client's execution log"
+    - "Unexplained freezing or unusual traffic from TV boxes whose MAC address starts with c4:2a:fe, cc:f3:05, 00:1a:79 or 68:1d:ef (a prompt to investigate, not proof)"
+    - "AWS activity you did not authorize: new keys, roles, policies, resources in unusual regions, or unexpected billing"
+    - "Unexpected administrator accounts or tokens on RabbitMQ brokers"
+    - "Developers running unreviewed code from recruitment tests"
+
+strategic_response:
+  executive_decisions:
+    - priority: "Critical"
+      decision: "Mandate immediate rotation of any cloud keys held by third parties, and move to temporary, role-based access with automatic expiry"
+      business_justification: "A stolen standing key is a working credential until revoked. Removing standing secrets removes the exposure."
+      cost_estimate: "Roughly 1 to 3 engineer-weeks for rotation and review; ongoing cost is low. Planning estimate, not from the sources."
+
+    - priority: "Critical"
+      decision: "Require evidence that exposed brokers, CMS platforms and message systems were patched and checked for pre-patch abuse"
+      business_justification: "RabbitMQ's patch does not remove admin accounts already created, so 'patched' does not mean 'clean'."
+      cost_estimate: "Roughly 1 to 2 engineer-weeks per major platform for review. Planning estimate."
+
+    - priority: "High"
+      decision: "Change AI vendor contracts and internal policy so models are audited on the exact production hardware and serving stack, repeated after any stack change"
+      business_justification: "A matching file hash only proves the same weights were tested, per CertiK. Behavior can still differ in deployment."
+      cost_estimate: "Added testing environment and staff time; scale with AI footprint. Planning estimate."
+
+    - priority: "High"
+      decision: "Treat developer accounts, repositories and AI coding tools as privileged assets with their own monitoring and token-lifetime limits"
+      business_justification: "Stolen AI tokens can keep access after a password reset and often connect to source control and cloud accounts."
+      cost_estimate: "Moderate; mostly policy and tooling reconfiguration. Planning estimate."
+
+    - priority: "Medium"
+      decision: "Ban unmanaged low-cost streaming and signage hardware from corporate and remote-worker networks"
+      business_justification: "Preinstalled or firmware-delivered malware cannot be caught by user vigilance."
+      cost_estimate: "Low; procurement policy and network segmentation."
+
+  governance_implications:
+    board_reporting: |
+      Report quarterly: percentage of third-party credentials that are short-lived; number of internet-exposed systems with unverified post-patch review; share of AI deployments tested in production configuration; time to rotate credentials after a vendor incident; and developer-account privileged coverage.
+
+    disclosure_requirements: |
+      Confirm with counsel whether any exposed vendor data includes your customers' personal data, and whether notification clocks have started. Contracts should require suppliers to report incidents promptly and to state what was and was not accessed. Public companies should assess materiality of supplier-originated incidents.
+
+analysis_and_insights:
+  uncomfortable_truths: |
+    Most security programs are built around gates: vendor questionnaires, code review, a passed login, a successful scan. This week's stories show attackers working after the gate. A reviewed model, a trusted developer account or a patched server can all still harm you.
+
+    Vendor claims of being "certified" or "verified" describe a moment, not your environment. Be skeptical of any product that promises assurance without continuous, environment-specific evidence. Also notice how often the fix guidance is manual: rotate, review, reset. Those only work if you already know where your keys, accounts and models are.
+
+  strategic_lessons:
+    - "Approval is an event; risk is continuous. Budget for ongoing verification."
+    - "Standing credentials held by third parties are liabilities on your balance sheet."
+    - "A patch fixes the future, not past abuse; ask for proof of both."
+    - "AI assurance must be environment-specific, since the same weights can behave differently."
+    - "Developers and their AI tools are now privileged targets."
+
+forward_outlook:
+  predictions: |
+    Over the next 6 to 12 months, expect more research on hardware- and environment-dependent AI behavior, and more attackers going after AI tool tokens and developer workflows. Expect customers and regulators to ask suppliers how AI models are tested and how credentials are scoped. Expect copycats of hijacked-device monetization, given GreedyRat's low-cost economics and low detection rates.
+
+    Defenders will gain from AI-assisted tooling such as OpenAI and Cisco's open-source Shirudo, which aims to deploy temporary protective shields without downtime. These help only where asset inventories and logging are already sound. Organizations with weak visibility will see the widest gap.
+
+source_articles:
+  - title: "New Weight2Shell Attack Hides AI Backdoors That Activate on Specific Hardware"
+    url: "https://thehackernews.com"
+    date: "2026-11-30"
+
+  - title: "GreedyRat Botnet Turns Hijacked Android TV Boxes Into Cash via Legitimate Bandwidth-Sharing Apps"
+    url: "https://thehackernews.com"
+    date: "2026-11-30"
+
+  - title: "easyDNS Breach Exposes Customer AWS Keys and Mail Password Hashes, with Key Misuse Reported"
+    url: "https://thehackernews.com"
+    date: "2026-11-30"
+
+  - title: "Weekly Recap: 1Password Breach, iPhone Attacks, Drupal Exploits, and the Encryption Backdoor Battle"
+    url: "https://thehackernews.com"
+    date: "2026-11-30"
+
+  - title: "Critical RabbitMQ OAuth2 Flaw Could Grant Admin Access Without Credentials"
+    url: "https://thehackernews.com"
+    date: "2026-11-30"
+
+metadata:
+  author: "Am Dum Dee"
+  last_updated: "2026-11-30"
+  threat_category: ["Supply Chain", "Credential Exposure", "AI Security", "Botnet", "Access Control"]
+  affected_industries: ["Technology", "Cloud Services", "Financial Services", "Consumer Electronics", "Logistics"]
+  confidence_level: "Medium"
